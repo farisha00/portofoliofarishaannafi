@@ -1,0 +1,1657 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Farisha Annafi — Front-End Web Developer & TRPL Student</title>
+
+  <!-- Google Fonts: Fraunces (Display), Plus Jakarta Sans (UI), JetBrains Mono (Specs) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Devicon: Logo resmi HTML, CSS, JS, Tailwind, Bootstrap, PHP, MySQL, Flutter -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Fraunces"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            pearl: '#FFFDFB',
+            plumInk: '#261D2C',
+            plumMuted: '#574E68',
+            peachAura: '#FFD7BA',
+            goldenAura: '#FFF0B3',
+            pinkAura: '#FFC8DD',
+            lavenderAura: '#CDB4DB',
+            roseAccent: '#DB2777',
+            violetAccent: '#6D28D9',
+            duskBg: '#161221',
+            duskCard: '#1F1A2E',
+            duskBorder: '#322B47',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* 1. Marquee Jalan ke Samping (Pause saat di-hover/disentuh) */
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeScroll 18s linear infinite;
+    }
+    .marquee-wrapper:hover .marquee-track,
+    .marquee-wrapper:active .marquee-track {
+      animation-play-state: paused;
+    }
+
+    /* 2. Custom Cursor Desktop (Hanya muncul di perangkat pointer halus) */
+    .cursor-dot,
+    .cursor-ring {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 70;
+      transform: translate(-50%, -50%);
+      border-radius: 9999px;
+      opacity: 0;
+      transition: opacity 0.25s ease, width 0.25s ease, height 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
+    }
+    .cursor-dot {
+      width: 7px;
+      height: 7px;
+      background: #DB2777;
+    }
+    .dark .cursor-dot {
+      background: #FFC8DD;
+    }
+    .cursor-ring {
+      width: 30px;
+      height: 30px;
+      border: 1.5px solid rgba(219, 39, 119, 0.45);
+      background: rgba(253, 186, 116, 0.08);
+    }
+    .dark .cursor-ring {
+      border-color: rgba(205, 180, 219, 0.55);
+      background: rgba(196, 181, 253, 0.08);
+    }
+    .cursor-ring.is-hovering {
+      width: 46px;
+      height: 46px;
+      background: rgba(249, 168, 212, 0.18);
+      border-color: #DB2777;
+    }
+    @media (pointer: fine) {
+      body.custom-cursor-active,
+      body.custom-cursor-active a,
+      body.custom-cursor-active button {
+        cursor: none;
+      }
+    }
+    @media (pointer: coarse) {
+      .cursor-dot, .cursor-ring, .cursor-label { display: none !important; }
+    }
+
+    /* Cursor Label di Desktop */
+    .cursor-label {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 75;
+      transform: translate(-50%, -165%);
+      padding: 3px 9px;
+      border-radius: 9999px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10px;
+      font-weight: 700;
+      color: #261D2C;
+      background: linear-gradient(135deg, #FDBA74, #F9A8D4, #C4B5FD);
+      opacity: 0;
+      transition: opacity 0.18s ease;
+      white-space: nowrap;
+    }
+
+    /* 3. Animasi Sentuh HP: Cincin + Kilau Kecil */
+    .tap-burst {
+      position: fixed;
+      pointer-events: none;
+      z-index: 60;
+      transform: translate(-50%, -50%);
+    }
+    .tap-ring {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      border: 2px solid rgba(219, 39, 119, 0.55);
+      animation: tapRingAnim 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .tap-spark {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #FDBA74, #DB2777);
+      top: 50%;
+      left: 50%;
+      animation: tapSparkAnim 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .tap-spark:nth-child(2) { --tx: 26px; --ty: -18px; }
+    .tap-spark:nth-child(3) { --tx: -26px; --ty: -16px; }
+    .tap-spark:nth-child(4) { --tx: 22px; --ty: 22px; }
+    .tap-spark:nth-child(5) { --tx: -22px; --ty: 20px; }
+
+    @keyframes tapRingAnim {
+      0% { transform: scale(0.3); opacity: 0.95; }
+      100% { transform: scale(2.4); opacity: 0; }
+    }
+    @keyframes tapSparkAnim {
+      0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
+      100% { transform: translate(calc(-50% + var(--tx, 20px)), calc(-50% + var(--ty, -20px))) scale(0); opacity: 0; }
+    }
+
+    /* 4. Jejak geser jari (touch trail) di HP */
+    .touch-trail-dot {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 55;
+      transform: translate(-50%, -50%) scale(1);
+      background: radial-gradient(circle, rgba(255, 200, 221, 0.9), rgba(253, 186, 116, 0.35) 65%, transparent);
+      animation: trailFade 0.55s ease-out forwards;
+    }
+    @keyframes trailFade {
+      0% { transform: translate(-50%, -50%) scale(1); opacity: 0.85; }
+      100% { transform: translate(-50%, -50%) scale(0.15); opacity: 0; }
+    }
+
+    /* Pantulan lentur, border sunset & sheen saat disentuh di HP */
+    @media (pointer: coarse) {
+      .btn-shimmer:active,
+      .project-card:active,
+      .tool-pill:active {
+        transform: scale(0.968);
+        transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+      .project-card:active {
+        border-color: rgba(219, 39, 119, 0.55) !important;
+      }
+      .project-card, .tilt-card {
+        overflow: hidden;
+      }
+      .project-card::after, .tilt-card::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: radial-gradient(
+          240px circle at var(--touch-x, 50%) var(--touch-y, 50%),
+          rgba(253, 186, 116, 0.28),
+          rgba(249, 168, 212, 0.16) 45%,
+          transparent 72%
+        );
+        opacity: 0;
+        transition: opacity 0.35s ease;
+        pointer-events: none;
+      }
+      .project-card.is-touching::after, .tilt-card.is-touching::after {
+        opacity: 1;
+      }
+    }
+
+    /* Mobile Editorial Section Dock (Pill + Top Button) */
+    #mobileSectionDock {
+      position: fixed;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%);
+      z-index: 45;
+      transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @media (min-width: 1024px) {
+      #mobileSectionDock { display: none; }
+    }
+
+    /* Scrollbar halus untuk filter bar di HP */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Navigasi aktif otomatis saat scroll */
+    .nav-link-active {
+      color: #DB2777 !important;
+      position: relative;
+    }
+    .dark .nav-link-active {
+      color: #FFC8DD !important;
+    }
+    .nav-link-active::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -6px;
+      height: 2px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #FDBA74, #F9A8D4, #C4B5FD);
+    }
+
+    /* Base Pastel Sunset Aura Surface */
+    .sunset-aura-bg {
+      background-color: #FFFDFB;
+      background-image:
+        radial-gradient(at 8% 6%, rgba(253, 230, 138, 0.45) 0px, transparent 48%),
+        radial-gradient(at 92% 10%, rgba(196, 181, 253, 0.42) 0px, transparent 50%),
+        radial-gradient(at 82% 48%, rgba(249, 168, 212, 0.36) 0px, transparent 52%),
+        radial-gradient(at 14% 62%, rgba(253, 186, 116, 0.38) 0px, transparent 50%),
+        radial-gradient(at 52% 94%, rgba(196, 181, 253, 0.35) 0px, transparent 55%);
+    }
+
+    .dark .sunset-aura-bg {
+      background-color: #161221;
+      background-image:
+        radial-gradient(at 10% 8%, rgba(253, 186, 116, 0.14) 0px, transparent 48%),
+        radial-gradient(at 90% 12%, rgba(196, 181, 253, 0.18) 0px, transparent 50%),
+        radial-gradient(at 80% 55%, rgba(249, 168, 212, 0.13) 0px, transparent 52%),
+        radial-gradient(at 18% 75%, rgba(253, 230, 138, 0.10) 0px, transparent 50%);
+    }
+
+    /* Top Scroll Progress Bar */
+    #scrollProgress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      z-index: 60;
+      background: linear-gradient(90deg, #FDBA74, #F9A8D4, #C4B5FD);
+      transition: width 0.08s linear;
+    }
+
+    /* Ambient Drifting Sunset Orbs */
+    @keyframes floatOrbSlow {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      33% { transform: translate3d(28px, -22px, 0) scale(1.06); }
+      66% { transform: translate3d(-18px, 24px, 0) scale(0.96); }
+    }
+    @keyframes floatOrbReverse {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(-30px, -26px, 0) scale(1.08); }
+    }
+    @keyframes cuteBob {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-5px) rotate(6deg); }
+    }
+    @keyframes cuteWiggle {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-10deg) scale(1.08); }
+      75% { transform: rotate(10deg) scale(1.08); }
+    }
+    .orb-float-1 { animation: floatOrbSlow 16s ease-in-out infinite; }
+    .orb-float-2 { animation: floatOrbReverse 20s ease-in-out infinite; }
+    .orb-float-3 { animation: floatOrbSlow 22s ease-in-out infinite reverse; }
+    .cute-bob { animation: cuteBob 3.2s ease-in-out infinite; display: inline-block; }
+    .cute-wiggle-hover:hover .cute-wiggle-target { animation: cuteWiggle 0.65s ease-in-out; }
+
+    /* Frosted Glassmorphic Cards */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 14px 34px -14px rgba(30, 24, 43, 0.10);
+    }
+
+    .dark .glass-card {
+      background: rgba(31, 26, 46, 0.82);
+      border: 1px solid rgba(196, 181, 253, 0.16);
+      box-shadow: 0 14px 36px -12px rgba(0, 0, 0, 0.48);
+    }
+
+    /* Pastel Sunset Gradient Accent & Shimmer Button */
+    .sunset-pill-gradient {
+      background: linear-gradient(135deg, #FDBA74 0%, #F9A8D4 52%, #C4B5FD 100%);
+    }
+
+    .btn-shimmer {
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-shimmer::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 65%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+      transform: skewX(-22deg);
+      transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .btn-shimmer:hover::after {
+      left: 150%;
+    }
+
+    /* Springy 3D Interactive Tilt & Cursor Glow Card */
+    .tilt-card {
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+    }
+    .tilt-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(
+        420px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        rgba(249, 168, 212, 0.24),
+        transparent 65%
+      );
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+    .tilt-card:hover::before {
+      opacity: 1;
+    }
+
+    /* Scroll Reveal Animations */
+    .reveal-up {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal-up.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Modal Entrance Animation */
+    @keyframes modalPopIn {
+      from { opacity: 0; transform: scale(0.94) translateY(12px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-animate {
+      animation: modalPopIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* Animasi Logo Tools */
+    .tool-pill {
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .tool-pill:hover {
+      transform: translateY(-3px) scale(1.04);
+      box-shadow: 0 8px 20px -6px rgba(196, 181, 253, 0.45);
+      border-color: rgba(249, 168, 212, 0.65);
+    }
+    .tool-pill:active {
+      transform: scale(0.95);
+    }
+
+    /* Efek khusus HP: Highlight kartu saat di tengah layar */
+    @media (max-width: 768px) {
+      .mobile-active-card {
+        transform: translateY(-3px) !important;
+        box-shadow: 0 18px 36px -14px rgba(249, 168, 212, 0.35) !important;
+        border-color: rgba(249, 168, 212, 0.55) !important;
+        transition: transform 0.4s ease, box-shadow 0.4s ease, border-color 0.4s ease;
+      }
+    }
+
+    /* Respect Reduced Motion Preference */
+    @media (prefers-reduced-motion: reduce) {
+      .orb-float-1, .orb-float-2, .orb-float-3, .cute-bob, .tilt-card, .reveal-up, .modal-animate, .btn-shimmer::after, .marquee-track, .tap-ring, .tap-spark, .touch-trail-dot, .cursor-dot, .cursor-ring, .cursor-label {
+        animation: none !important;
+        transition: none !important;
+        transform: none !important;
+        opacity: 1 !important;
+      }
+      .cursor-dot, .cursor-ring, .cursor-label, .touch-trail-dot {
+        display: none !important;
+      }
+    }
+
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(196, 181, 253, 0.65);
+      border-radius: 9999px;
+    }
+
+    /* === TWEAK KENCENG (OPTIONAL OVERRIDE) === */
+.reveal-up {
+  transform: translateY(34px) scale(0.985);
+  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.46s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Laptop: 3D tilt lebih tegas + lift lebih berasa */
+@media (pointer: fine) {
+  .tilt-card {
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+  }
+  .project-card:hover {
+    box-shadow: 0 24px 48px -18px rgba(219, 39, 119, 0.26);
+  }
+  .cursor-ring.is-hovering {
+    width: 54px;
+    height: 54px;
+    border-width: 2px;
+  }
+}
+
+/* HP: spring tap lebih responsif + sheen lebih terang */
+@media (pointer: coarse) {
+  .btn-shimmer:active,
+  .project-card:active,
+  .tool-pill:active {
+    transform: scale(0.945) !important;
+    transition: transform 0.09s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+  }
+  .project-card::after,
+  .tilt-card::after {
+    background: radial-gradient(
+      270px circle at var(--touch-x, 50%) var(--touch-y, 50%),
+      rgba(253, 186, 116, 0.42),
+      rgba(249, 168, 212, 0.26) 48%,
+      transparent 74%
+    );
+  }
+  .mobile-active-card {
+    transform: translateY(-7px) scale(1.012) !important;
+  }
+}
+
+/* Dock bawah HP: snap lebih cepat */
+#mobileSectionDock {
+  transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+/* === UPGRADE ANIMASI HP LEBIH BERASA & SMOOTH === */
+.reveal-up {
+  opacity: 0;
+  transform: translateY(30px) scale(0.985);
+  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.46s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@media (pointer: coarse) {
+  /* Spring tap lebih lentur & responsif */
+  .btn-shimmer:active,
+  .project-card:active,
+  .tool-pill:active {
+    transform: scale(0.945) !important;
+    transition: transform 0.09s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+  }
+
+  /* Kilau sunset (touch sheen) lebih jelas saat disentuh */
+  .project-card::after,
+  .tilt-card::after {
+    background: radial-gradient(
+      270px circle at var(--touch-x, 50%) var(--touch-y, 50%),
+      rgba(253, 186, 116, 0.42),
+      rgba(249, 168, 212, 0.28) 48%,
+      transparent 74%
+    );
+  }
+
+  /* Kartu di tengah layar HP lebih "pop" */
+  .mobile-active-card {
+    transform: translateY(-7px) scale(1.012) !important;
+    box-shadow: 0 22px 42px -14px rgba(219, 39, 119, 0.28) !important;
+    border-color: rgba(249, 168, 212, 0.75) !important;
+  }
+}
+
+/* Dock bawah HP snap lebih cepat */
+#mobileSectionDock {
+  transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+  </style>
+</head>
+<body class="sunset-aura-bg text-plumInk dark:text-[#F6F3FF] font-sans antialiased selection:bg-pinkAura/40 selection:text-plumInk transition-colors duration-300 relative overflow-x-hidden pb-20 lg:pb-0">
+
+  <!-- Custom Cursor Elements (Desktop) -->
+  <div id="cursorDot" class="cursor-dot" aria-hidden="true"></div>
+  <div id="cursorRing" class="cursor-ring" aria-hidden="true"></div>
+  <div id="cursorLabel" class="cursor-label" aria-hidden="true">Inspect ↗</div>
+
+  <!-- Mobile Editorial Section Dock -->
+  <div id="mobileSectionDock" class="flex items-center gap-1.5 px-2 py-1.5 rounded-full glass-card border border-pinkAura/55 shadow-xl opacity-0 translate-y-3 pointer-events-none">
+    <span id="mobileSectionText" class="px-3 py-1 rounded-full sunset-pill-gradient text-plumInk text-[11px] font-mono font-bold tracking-wide">
+      01 · Works
+    </span>
+    <button id="mobileTopBtn" type="button" aria-label="Scroll to top" class="px-2.5 py-1 rounded-full bg-white/90 dark:bg-duskBg/90 text-[11px] font-mono font-bold text-plumInk dark:text-pinkAura hover:scale-105 transition-transform">
+      ↑ Top
+    </button>
+  </div>
+
+  <!-- Top Scroll Progress Bar -->
+  <div id="scrollProgress"></div>
+
+  <!-- Ambient Floating Pastel Sunset Orbs -->
+  <div class="pointer-events-none fixed inset-0 overflow-hidden z-0" aria-hidden="true">
+    <div class="parallax-orb absolute -top-24 -left-24 w-96 h-96" data-speed="0.04">
+      <div class="orb-float-1 w-full h-full rounded-full bg-goldenAura/45 dark:bg-amber-400/10 blur-3xl"></div>
+    </div>
+    <div class="parallax-orb absolute top-1/3 -right-24 w-[28rem] h-[28rem]" data-speed="0.08">
+      <div class="orb-float-2 w-full h-full rounded-full bg-pinkAura/40 dark:bg-pink-500/10 blur-3xl"></div>
+    </div>
+    <div class="parallax-orb absolute -bottom-28 left-1/4 w-[30rem] h-[30rem]" data-speed="0.12">
+      <div class="orb-float-3 w-full h-full rounded-full bg-lavenderAura/45 dark:bg-violet-500/12 blur-3xl"></div>
+    </div>
+  </div>
+
+  <!-- ================= TOP NAVIGATION BAR ================= -->
+  <header class="sticky top-0 z-40 bg-pearl/85 dark:bg-duskBg/90 backdrop-blur-lg border-b border-plumInk/10 dark:border-duskBorder">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+
+      <!-- Brand Identity -->
+      <a href="#top" class="flex items-center gap-2.5 group shrink-0">
+        <span class="w-9 h-9 rounded-xl sunset-pill-gradient text-plumInk font-serif font-bold text-lg flex items-center justify-center shadow-sm group-hover:rotate-12 group-hover:scale-105 transition-transform duration-300">
+          F
+        </span>
+        <div class="leading-tight">
+          <span class="font-serif font-semibold text-base sm:text-lg tracking-tight block">Farisha Annafi</span>
+          <span class="text-[11px] font-mono text-plumMuted dark:text-purple-200/70 hidden sm:block">TRPL Student · Web Front-End Developer</span>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <nav class="hidden lg:flex items-center gap-7 text-sm font-semibold text-plumMuted dark:text-purple-200/80">
+        <a href="#works" class="hover:text-plumInk dark:hover:text-white transition-colors">Works</a>
+        <a href="#experience" class="hover:text-plumInk dark:hover:text-white transition-colors">Experience</a>
+        <a href="#about" class="hover:text-plumInk dark:hover:text-white transition-colors">About</a>
+        <a href="#contact" class="hover:text-plumInk dark:hover:text-white transition-colors">Contact</a>
+      </nav>
+
+      <!-- Theme Toggle + Mobile Menu Button -->
+      <div class="flex items-center gap-2">
+        <button id="themeToggleBtn" aria-label="Toggle Pastel Daylight or Evening Dusk theme" class="cute-wiggle-hover p-2.5 rounded-xl glass-card hover:scale-105 transition-transform" title="Toggle Pastel Daylight / Evening Dusk">
+          <svg id="iconSun" class="cute-wiggle-target w-4 h-4 hidden text-goldenAura" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="5"></circle>
+            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+          </svg>
+          <svg id="iconMoon" class="cute-wiggle-target w-4 h-4 text-plumInk" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <button id="mobileMenuBtn" aria-label="Toggle navigation drawer" class="lg:hidden px-3.5 py-2 rounded-xl glass-card text-xs font-mono font-bold tracking-wide hover:scale-105 active:scale-95 transition-transform">
+  Menu
+</button>
+      </div>
+    </div>
+
+    <!-- Mobile Drawer Menu -->
+    <div id="mobileDrawer" class="hidden lg:hidden bg-pearl/95 dark:bg-duskBg/95 backdrop-blur-xl border-b border-plumInk/10 dark:border-duskBorder px-4 py-3.5 space-y-1.5">
+      <a href="#works" class="mobile-link flex items-center justify-between px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-peachAura/25">
+        <span>01 · Works</span>
+        <span class="text-xs opacity-60">→</span>
+      </a>
+      <a href="#experience" class="mobile-link flex items-center justify-between px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-pinkAura/25">
+        <span>02 · Experience</span>
+        <span class="text-xs opacity-60">→</span>
+      </a>
+      <a href="#about" class="mobile-link flex items-center justify-between px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-lavenderAura/25">
+        <span>03 · About</span>
+        <span class="text-xs opacity-60">→</span>
+      </a>
+      <a href="#contact" class="mobile-link flex items-center justify-between px-4 py-2.5 rounded-xl text-sm font-bold text-roseAccent dark:text-pinkAura bg-pinkAura/15">
+        <span>04 · Contact</span>
+        <span>↗</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Responsive Portfolio Container -->
+  <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <main id="top">
+
+      <!-- ================= 1. HERO SECTION ================= -->
+      <section class="pt-6 pb-10 sm:pt-16 sm:pb-20">
+        <div class="reveal-up glass-card rounded-3xl p-5 sm:p-10 lg:p-12 relative overflow-hidden">
+          <div class="pointer-events-none absolute -top-20 -right-20 w-72 h-72 rounded-full bg-lavenderAura/35 blur-3xl"></div>
+          <div class="pointer-events-none absolute -bottom-24 -left-16 w-72 h-72 rounded-full bg-peachAura/35 blur-3xl"></div>
+
+          <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-center">
+            <!-- Left Column -->
+            <div class="lg:col-span-8 space-y-4 sm:space-y-5">
+              <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/90 dark:bg-duskBg/90 border border-pinkAura/60 dark:border-duskBorder text-[10px] sm:text-[11px] font-mono font-bold tracking-wider text-plumInk dark:text-pinkAura shadow-2xs">
+                <span class="cute-bob">✨</span>
+                <span>FRONT-END PORTFOLIO · AVAILABLE FOR PROJECTS</span>
+              </div>
+
+              <h1 class="font-serif text-[34px] sm:text-5xl lg:text-[54px] font-bold tracking-tight leading-[1.12]">
+                Hi, I'm <span class="bg-clip-text text-transparent bg-gradient-to-r from-roseAccent via-violetAccent to-amber-600 dark:from-peachAura dark:via-pinkAura dark:to-lavenderAura">Farisha Annafi.</span> <span class="cute-bob text-2xl sm:text-4xl">🌸</span>
+              </h1>
+
+              <p class="text-plumMuted dark:text-purple-100/85 text-[15px] sm:text-lg leading-relaxed max-w-2xl">
+                Applied Bachelor (D4) Software Engineering Technology (<strong>TRPL</strong>) student at <strong>Politeknik IDN Bogor</strong>, crafting responsive, user-friendly web interfaces and digital experiences with <strong>HTML5</strong>, <strong>CSS3</strong>, <strong>JavaScript</strong>, <strong>Tailwind CSS</strong>, and <strong>Bootstrap</strong>.
+              </p>
+
+              <!-- Marquee Front-End Tools Jalan ke Samping -->
+              <div class="marquee-wrapper relative overflow-hidden rounded-2xl py-1 max-w-xl">
+                <div class="marquee-track gap-2.5">
+                  <div class="flex items-center gap-2.5">
+                    <span class="px-3 py-1.5 rounded-xl bg-white/90 dark:bg-duskBg/90 border border-plumInk/10 dark:border-duskBorder text-xs font-mono font-semibold shrink-0">HTML5</span>
+                    <span class="px-3 py-1.5 rounded-xl bg-white/90 dark:bg-duskBg/90 border border-plumInk/10 dark:border-duskBorder text-xs font-mono font-semibold shrink-0">CSS3</span>
+                    <span class="px-3 py-1.5 rounded-xl bg-white/90 dark:bg-duskBg/90 border border-plumInk/10 dark:border-duskBorder text-xs font-mono font-semibold shrink-0">JavaScript</span>
+                    <span class="px-3 py-1.5 rounded-xl bg-white/90 dark:bg-duskBg/90 border border-plumInk/10 dark:border-duskBorder text-xs font-mono font-semibold shrink-0">Tailwind CSS</span>
+                    <span class="px-3 py-1.5 rounded-xl bg-white/90 dark:bg-duskBg/90 border border-plumInk/10 dark:border-duskBorder text-xs font-mono font-semibold shrink-0">Bootstrap</span>
+                    <span class="px-3 py-1.5 rounded-xl bg-pinkAura/30 dark:bg-pinkAura/20 border border-pinkAura/50 text-xs font-mono font-bold shrink-0">Responsive UI</span>
+                  </div>
+                  <div class="flex items-center gap-2.5" aria-hidden="true">
+                    <span class="px-3 py-1.5 rounded-xl bg-white/90 dark:bg-duskBg/90 border border-plumInk/10 dark:border-duskBorder text-xs font-mono font-semibold shrink-0">HTML5</span>
+                    <span class="px-3 py-1.5 rounded-xl bg-white/90 dark:bg-duskBg/90 border border-plumInk/10 dark:border-duskBorder text-xs font-mono font-semibold shrink-0">CSS3</span>
+                    <span class="px-3 py-1.5 rounded-xl bg-white/90 dark:bg-duskBg/90 border border-plumInk/10 dark:border-duskBorder text-xs font-mono font-semibold shrink-0">JavaScript</span>
+                    <span class="px-3 py-1.5 rounded-xl bg-white/90 dark:bg-duskBg/90 border border-plumInk/10 dark:border-duskBorder text-xs font-mono font-semibold shrink-0">Tailwind CSS</span>
+                    <span class="px-3 py-1.5 rounded-xl bg-white/90 dark:bg-duskBg/90 border border-plumInk/10 dark:border-duskBorder text-xs font-mono font-semibold shrink-0">Bootstrap</span>
+                    <span class="px-3 py-1.5 rounded-xl bg-pinkAura/30 dark:bg-pinkAura/20 border border-pinkAura/50 text-xs font-mono font-bold shrink-0">Responsive UI</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Primary CTA Buttons -->
+              <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3.5 pt-1">
+                <button onclick="openCvModal()" class="col-span-2 sm:col-span-auto btn-shimmer px-5 py-3.5 rounded-2xl sunset-pill-gradient text-plumInk font-bold text-sm shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2">
+                  <span>View CV</span>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  </svg>
+                </button>
+                <a href="#works" class="btn-shimmer px-4 sm:px-6 py-3 rounded-2xl bg-white/90 dark:bg-duskBg/90 border border-plumInk/15 dark:border-duskBorder font-semibold text-xs sm:text-sm text-center hover:border-plumInk/40 dark:hover:border-lavenderAura transition-all">
+                  Explore Works ↓
+                </a>
+                <a href="#contact" class="btn-shimmer px-4 sm:px-6 py-3 rounded-2xl bg-white/90 dark:bg-duskBg/90 border border-plumInk/15 dark:border-duskBorder font-semibold text-xs sm:text-sm text-center hover:border-plumInk/40 dark:hover:border-lavenderAura transition-all">
+                  Get in Touch
+                </a>
+              </div>
+            </div>
+
+            <!-- Right Column: Photo + Quick Snapshot Card -->
+            <div class="lg:col-span-4">
+              <div class="rounded-3xl bg-white/90 dark:bg-duskBg/90 border border-plumInk/10 dark:border-duskBorder p-4 sm:p-5 shadow-md space-y-3.5">
+                <div class="flex items-center justify-between">
+                  <span class="px-3 py-1 rounded-full sunset-pill-gradient text-plumInk text-[11px] font-mono font-bold">
+                    SNAPSHOT
+                  </span>
+                  <span class="text-xs font-mono text-plumMuted dark:text-purple-200/75">Bekasi · West Java</span>
+                </div>
+
+                <!-- Foto profil: ganti blok aspect[4/3] di kartu SNAPSHOT -->
+<div class="relative overflow-hidden rounded-2xl border border-plumInk/10 dark:border-duskBorder aspect-square group">
+  <img
+    src="fotosaya.jpeg"
+    alt="Farisha Annafi"
+    class="w-full h-full object-cover object-[60%_30%] transition-transform duration-500 group-hover:scale-105"
+  />
+</div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-1 gap-2 text-xs font-mono">
+                  <div class="p-2.5 rounded-xl bg-peachAura/25 dark:bg-peachAura/10 border border-peachAura/50">
+                    <span class="text-[10px] uppercase text-plumMuted dark:text-purple-200/70 block">Current Degree</span>
+                    <span class="font-bold">D4 TRPL · Politeknik IDN Bogor</span>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-lavenderAura/25 dark:bg-lavenderAura/10 border border-lavenderAura/50">
+                    <span class="text-[10px] uppercase text-plumMuted dark:text-purple-200/70 block">Focus Areas</span>
+                    <span class="font-bold">Front-End Web & Digital Marketing</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 2. SELECTED WORKS (2x2 GRID) ================= -->
+      <section id="works" class="py-8 sm:py-14">
+        <div class="reveal-up flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 mb-7 sm:mb-10">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-pinkAura/35 dark:bg-pinkAura/20 text-xs font-mono font-bold text-roseAccent dark:text-pinkAura mb-2">
+              01 · Selected Works
+            </span>
+            <h2 class="font-serif text-[28px] sm:text-4xl font-bold tracking-tight">Featured Web & UI/UX Projects</h2>
+            <p class="text-sm text-plumMuted dark:text-purple-200/80 mt-1">
+              Tap any card to inspect responsive mobile & desktop case studies.
+            </p>
+          </div>
+
+          <div class="inline-flex overflow-x-auto no-scrollbar p-1.5 rounded-2xl glass-card gap-1 self-start max-w-full">
+            <button data-filter="all" class="project-filter active px-3.5 py-2 rounded-xl text-xs font-bold sunset-pill-gradient text-plumInk shadow-2xs transition-all shrink-0">
+              All Works (4)
+            </button>
+            <button data-filter="web" class="project-filter px-3.5 py-2 rounded-xl text-xs font-semibold text-plumMuted dark:text-purple-200/80 hover:text-plumInk dark:hover:text-white transition-all shrink-0">
+              Web Front-End
+            </button>
+            <button data-filter="uiux" class="project-filter px-3.5 py-2 rounded-xl text-xs font-semibold text-plumMuted dark:text-purple-200/80 hover:text-plumInk dark:hover:text-white transition-all shrink-0">
+              UI/UX Design
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-7">
+          <!-- PROJECT 1: PIWW CROCHET -->
+          <article data-category="web" onclick="openProjectModal(0)" class="reveal-up tilt-card cute-wiggle-hover project-card cursor-pointer glass-card rounded-3xl p-5 sm:p-7 flex flex-col justify-between group">
+            <div>
+              <div class="flex items-start justify-between gap-3 mb-4">
+                <div>
+                  <h3 class="font-serif text-xl sm:text-2xl font-bold tracking-tight group-hover:text-roseAccent dark:group-hover:text-pinkAura transition-colors">PIWW CROCHET</h3>
+                  <span class="text-xs font-mono text-roseAccent dark:text-pinkAura">piwwwcrochet.my.id</span>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-peachAura/45 dark:bg-peachAura/20 text-[11px] font-mono font-bold shrink-0">
+                  Web Front-End
+                </span>
+              </div>
+
+              <div class="rounded-2xl bg-[#FFF6EB] text-[#3B231E] p-4 border border-[#EDD5C5] shadow-inner space-y-2.5 text-center">
+                <div class="flex flex-col items-center">
+                  <span class="cute-wiggle-target w-8 h-8 rounded-full bg-[#F5D061] border-2 border-[#3B231E] flex items-center justify-center text-sm shadow-2xs mb-1.5">🧶</span>
+                  <span class="text-[9px] font-mono font-bold tracking-[0.18em] uppercase text-[#5C3A32]">HANDMADE WITH LOVE</span>
+                </div>
+                <div>
+                  <p class="font-serif font-extrabold text-xl leading-none tracking-tight text-[#3B231E]">PIWW</p>
+                  <p class="font-serif italic font-semibold text-xl leading-tight text-[#C27D6B]">CROCHET</p>
+                  <p class="text-[11px] text-[#6E473E] mt-1">Little stitches, lots of love ♡</p>
+                </div>
+                <div class="max-w-[195px] mx-auto py-2.5 px-3 rounded-2xl bg-[#F8E7D2] border border-[#E5C6B0] shadow-2xs">
+                  <div class="text-sm leading-none mb-0.5">🐈‍⬛</div>
+                  <p class="font-extrabold text-sm tracking-wide">
+                    <span class="text-white drop-shadow-[0_1px_1px_rgba(59,35,30,0.8)]">S</span><span class="text-[#F48FB1]">o</span><span class="text-[#FBC02D]">f</span><span class="text-[#FDD835]">i</span><span class="text-[#EF5350]">a</span>
+                  </p>
+                  <p class="text-[8px] font-bold text-[#3B231E]">Crochet With Love</p>
+                </div>
+                <div class="pt-1 space-y-1.5">
+                  <span class="inline-block px-7 py-1.5 rounded-full bg-[#3B231E] text-[#FFF6EB] text-[10px] font-bold tracking-wider shadow-xs">OPEN ♡</span>
+                  <p class="text-[8px] font-mono tracking-[0.16em] uppercase text-[#7C5349]">MADE BY HAND · SETU, BEKASI</p>
+                </div>
+              </div>
+            </div>
+            <div class="mt-5 pt-4 border-t border-plumInk/10 dark:border-duskBorder flex items-center justify-between gap-3">
+              <span class="text-xs font-mono text-plumMuted dark:text-purple-200/75">HTML5 · CSS3 · JavaScript</span>
+              <span class="px-3.5 py-1.5 rounded-xl sunset-pill-gradient text-plumInk text-xs font-bold group-hover:scale-105 transition-transform">Case Study →</span>
+            </div>
+          </article>
+
+          <!-- PROJECT 2: BIMBEL RUMI -->
+          <article data-category="web" onclick="openProjectModal(1)" class="reveal-up tilt-card project-card cursor-pointer glass-card rounded-3xl p-5 sm:p-7 flex flex-col justify-between group" style="transition-delay: 80ms;">
+            <div>
+              <div class="flex items-start justify-between gap-3 mb-4">
+                <div>
+                  <h3 class="font-serif text-xl sm:text-2xl font-bold tracking-tight group-hover:text-violetAccent dark:group-hover:text-lavenderAura transition-colors">BIMBEL RUMI</h3>
+                  <span class="text-xs font-mono text-violetAccent dark:text-lavenderAura">bimbel-rumi-w97e.vercel.app</span>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-lavenderAura/35 dark:bg-lavenderAura/20 text-[11px] font-mono font-bold shrink-0">Web Front-End</span>
+              </div>
+              <div class="rounded-2xl bg-[#FFFDF4] text-[#1A2E22] p-4 border border-[#DDE8CE] shadow-inner space-y-3">
+                <div class="px-3 py-2 rounded-xl bg-[#15803D] text-white flex items-center justify-between text-xs">
+                  <span class="font-bold truncate">Bimbel RUMI - Rumah Ilmu Iman Taqwa</span>
+                  <span class="px-2 py-0.5 rounded bg-white/20 text-[9px] font-mono shrink-0">Responsive</span>
+                </div>
+                <div class="p-3 rounded-xl bg-gradient-to-r from-[#FEF9C3]/80 via-[#FFFBEB] to-[#DCFCE7]/60 border border-[#FDE047]/50 text-center space-y-2">
+                  <p class="font-serif font-bold text-base sm:text-lg text-[#14532D]">Bimbel RUMI, Tumbuh Berkarakter 🌱</p>
+                  <div class="flex flex-wrap items-center justify-center gap-2">
+                    <span class="px-3 py-1 rounded-lg bg-[#166534] text-white text-[10px] font-bold">Lihat Program</span>
+                    <span class="px-3 py-1 rounded-lg bg-[#22C55E] text-white text-[10px] font-bold">Daftar via WhatsApp</span>
+                  </div>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center">
+                  <div class="p-2.5 rounded-xl bg-[#FEF9C3] border border-[#FDE047]/60">
+                    <span class="text-sm block">✏️</span>
+                    <span class="text-[11px] font-bold block">Calistung</span>
+                    <span class="text-[9px] text-[#4B5563]">Baca Tulis Hitung</span>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-[#DCFCE7] border border-[#86EFAC]/60">
+                    <span class="text-sm block">📖</span>
+                    <span class="text-[11px] font-bold block">Belajar Al-Qur'an</span>
+                    <span class="text-[9px] text-[#4B5563]">Iqro & Tahfidz</span>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-[#FFE4E6] border border-[#FDA4AF]/60">
+                    <span class="text-sm block">🎒</span>
+                    <span class="text-[11px] font-bold block">Les Mapel SD</span>
+                    <span class="text-[9px] text-[#4B5563]">Pelajaran Sekolah</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mt-5 pt-4 border-t border-plumInk/10 dark:border-duskBorder flex items-center justify-between gap-3">
+              <span class="text-xs font-mono text-plumMuted dark:text-purple-200/75">HTML5 · CSS3 · JS · Vercel</span>
+              <span class="px-3.5 py-1.5 rounded-xl sunset-pill-gradient text-plumInk text-xs font-bold group-hover:scale-105 transition-transform">Case Study →</span>
+            </div>
+          </article>
+
+          <!-- PROJECT 3: GREENOVATE (Web Landing Page) -->
+          <article data-category="web" onclick="openProjectModal(2)" class="reveal-up tilt-card project-card cursor-pointer glass-card rounded-3xl p-5 sm:p-7 flex flex-col justify-between group" style="transition-delay: 140ms;">
+            <div>
+              <div class="flex items-start justify-between gap-3 mb-4">
+                <div>
+                  <h3 class="font-serif text-xl sm:text-2xl font-bold tracking-tight group-hover:text-emerald-700 dark:group-hover:text-emerald-300 transition-colors">GREENOVATE</h3>
+                  <span class="text-xs font-mono text-emerald-700 dark:text-emerald-300">Web Landing Page</span>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-goldenAura/45 dark:bg-goldenAura/20 text-[11px] font-mono font-bold shrink-0">Web Front-End</span>
+              </div>
+              <div class="rounded-2xl bg-[#F4FBF4] text-[#111827] border border-[#D4E8D6] shadow-inner overflow-hidden">
+                <div class="px-3 py-2 bg-white border-b border-gray-100 flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 text-[9px] font-semibold text-gray-700">
+                    <span class="text-xs">🌱</span><span>Beranda</span><span>Cara Kerja</span><span>Fitur</span><span>FAQ</span>
+                  </div>
+                  <span class="px-2 py-0.5 rounded bg-[#F59E0B] text-white text-[8px] font-bold shrink-0">Download Sekarang</span>
+                </div>
+                <div class="p-3.5 grid grid-cols-12 gap-3 items-center bg-gradient-to-br from-[#F3FAF3] via-white to-white">
+                  <div class="col-span-6 relative">
+                    <div class="bg-white rounded-2xl border-2 border-gray-800 overflow-hidden shadow-xs">
+                      <div class="bg-[#4D8B4E] text-white px-2.5 py-1.5 text-center">
+                        <p class="text-[10px] font-bold">Education</p>
+                        <div class="mt-1 h-2 rounded-full bg-white/95"></div>
+                      </div>
+                      <div class="p-2 space-y-1.5">
+                        <div class="flex items-center justify-between text-[7px] font-bold border-b border-gray-100 pb-1">
+                          <span class="text-gray-400">Artikel</span>
+                          <span class="text-[#4D8B4E] border-b border-[#4D8B4E]">Idea craft</span>
+                        </div>
+                        <div class="flex gap-1">
+                          <span class="px-1.5 py-0.5 rounded bg-[#F59E0B] text-white text-[6px] font-bold">Kelas Online</span>
+                          <span class="px-1.5 py-0.5 rounded border border-gray-200 text-[6px]">Limbah</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1">
+                          <div class="p-1 rounded bg-gray-50 border border-gray-100">
+                            <div class="h-5 rounded bg-emerald-100 flex items-center justify-center text-[9px]">🧴</div>
+                            <p class="text-[6px] font-bold leading-tight mt-0.5">Yuk, Daur Ulang Barang Tak Terpakai!</p>
+                          </div>
+                          <div class="p-1 rounded bg-gray-50 border border-gray-100">
+                            <div class="h-5 rounded bg-amber-100 flex items-center justify-center text-[9px]">♻️</div>
+                            <p class="text-[6px] font-bold leading-tight mt-0.5">Mengolah Sampah Dengan Cerdas</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-span-6 space-y-2 text-left">
+                    <h4 class="font-sans font-extrabold text-xs sm:text-sm leading-snug text-gray-900">Solusi Daur Ulang Cerdas untuk Masa Depan</h4>
+                    <p class="text-[9px] text-gray-600 leading-relaxed">Gabung dalam gerakan hijau untuk bumi yang lebih bersih dan masa depan yang berkelanjutan.</p>
+                    <span class="inline-block px-2.5 py-1.5 rounded-md bg-[#F59E0B] text-white text-[9px] font-bold shadow-2xs">Mulai daur ulang</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mt-5 pt-4 border-t border-plumInk/10 dark:border-duskBorder flex items-center justify-between gap-3">
+              <span class="text-xs font-mono text-plumMuted dark:text-purple-200/75">HTML5 · CSS3 · Responsive UI</span>
+              <span class="px-3.5 py-1.5 rounded-xl sunset-pill-gradient text-plumInk text-xs font-bold group-hover:scale-105 transition-transform">Case Study →</span>
+            </div>
+          </article>
+
+          <!-- PROJECT 4: GREENOVATE (Mobile App UI/UX) -->
+          <article data-category="uiux" onclick="openProjectModal(3)" class="reveal-up tilt-card project-card cursor-pointer glass-card rounded-3xl p-5 sm:p-7 flex flex-col justify-between group" style="transition-delay: 200ms;">
+            <div>
+              <div class="flex items-start justify-between gap-3 mb-4">
+                <div>
+                  <h3 class="font-serif text-xl sm:text-2xl font-bold tracking-tight group-hover:text-roseAccent dark:group-hover:text-pinkAura transition-colors">GREENOVATE</h3>
+                  <span class="text-xs font-mono text-roseAccent dark:text-pinkAura">Mobile App UI/UX</span>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-pinkAura/35 dark:bg-pinkAura/20 text-[11px] font-mono font-bold shrink-0">UI/UX Design</span>
+              </div>
+              <div class="rounded-2xl bg-[#F6F9F6] text-[#18221A] p-3.5 border border-[#D4E3D6] shadow-inner">
+                <div class="max-w-[300px] mx-auto bg-white rounded-2xl border border-[#DCE7DE] shadow-xs overflow-hidden">
+                  <div class="p-2.5 space-y-2">
+                    <div class="flex items-center gap-2">
+                      <div class="w-7 h-7 rounded-full bg-emerald-100 border border-emerald-300 flex items-center justify-center text-xs shrink-0">🌱</div>
+                      <div class="leading-tight">
+                        <p class="text-[8px] text-gray-500">Selamat datang</p>
+                        <p class="text-[11px] font-bold text-gray-900">Harman William</p>
+                      </div>
+                    </div>
+                    <div class="px-2.5 py-1.5 rounded-xl bg-gray-50 border border-gray-200 text-[8px] text-gray-500 flex items-center gap-1.5">
+                      <span>🔍</span><span>Cari produk ramah lingkungan</span>
+                    </div>
+                    <div class="p-2 rounded-xl bg-gradient-to-r from-[#2E5A36] via-[#4D7C3F] to-[#92400E] text-white flex items-center justify-between">
+                      <div>
+                        <p class="text-[8px] font-mono uppercase tracking-wider opacity-85">Upcycled Craft</p>
+                        <p class="text-[10px] font-bold">Tas Anyaman Bungkus Kopi</p>
+                      </div>
+                      <span class="text-base">👜</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                      <div class="p-1.5 rounded-lg bg-gray-50 border border-gray-100">
+                        <div class="h-7 rounded bg-amber-100/80 flex items-center justify-center text-xs mb-0.5">🦊</div>
+                        <p class="text-[8px] font-bold leading-tight truncate">Kotak Pensil Ajaib</p>
+                        <p class="text-[8px] font-bold text-[#16A34A]">Rp. 30.000</p>
+                      </div>
+                      <div class="p-1.5 rounded-lg bg-gray-50 border border-gray-100">
+                        <div class="h-7 rounded bg-orange-100/80 flex items-center justify-center text-xs mb-0.5">🐱</div>
+                        <p class="text-[8px] font-bold leading-tight truncate">Kotak Pensil Mini</p>
+                        <p class="text-[8px] font-bold text-[#16A34A]">Rp. 40.000</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="px-2 py-1.5 bg-[#559E54] text-white rounded-t-xl flex items-center justify-around text-[7px] font-semibold">
+                    <span class="px-1.5 py-0.5 rounded-full bg-white text-[#559E54] font-bold">🏠 Home</span>
+                    <span>📖 Edukasi</span>
+                    <span>🛍️ Toko</span>
+                    <span>👥 Komunitas</span>
+                    <span>👤 Profile</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mt-5 pt-4 border-t border-plumInk/10 dark:border-duskBorder flex items-center justify-between gap-3">
+              <span class="text-xs font-mono text-plumMuted dark:text-purple-200/75">Figma · Mobile App UI/UX</span>
+              <span class="px-3.5 py-1.5 rounded-xl sunset-pill-gradient text-plumInk text-xs font-bold group-hover:scale-105 transition-transform">Case Study →</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ================= 3. EXPERIENCE SECTION ================= -->
+      <section id="experience" class="py-8 sm:py-14">
+        <div class="reveal-up mb-7 sm:mb-8">
+          <span class="inline-block px-3 py-1 rounded-full bg-lavenderAura/35 dark:bg-lavenderAura/20 text-xs font-mono font-bold text-violetAccent dark:text-lavenderAura mb-2">
+            02 · Experience
+          </span>
+          <h2 class="font-serif text-[28px] sm:text-4xl font-bold tracking-tight">Work & Teaching Experience</h2>
+          <p class="text-sm text-plumMuted dark:text-purple-200/80 mt-1">
+            Hands-on experience in front-end web development, freelance UI projects, digital marketing, and teaching.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
+          <div class="reveal-up tilt-card glass-card rounded-3xl p-5 sm:p-7 flex flex-col justify-between">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full sunset-pill-gradient text-plumInk text-[11px] font-mono font-bold mb-3">Aug 2026 – Present</span>
+              <h3 class="font-serif text-xl font-bold">Digital Marketing & Front-End Web Developer</h3>
+              <p class="text-sm font-bold text-roseAccent dark:text-pinkAura mt-1">Bimbel RUMI</p>
+              <p class="text-sm text-plumMuted dark:text-purple-100/80 leading-relaxed mt-3">
+                Managed digital presence and promotional enrollment campaigns while designing and building the responsive website with WhatsApp registration flows.
+              </p>
+            </div>
+            <div class="mt-5 pt-4 border-t border-plumInk/10 dark:border-duskBorder flex flex-wrap gap-1.5">
+              <span class="px-2.5 py-1 rounded-lg bg-peachAura/30 dark:bg-peachAura/15 text-[11px] font-mono font-semibold">Front-End</span>
+              <span class="px-2.5 py-1 rounded-lg bg-lavenderAura/30 dark:bg-lavenderAura/15 text-[11px] font-mono font-semibold">Digital Marketing</span>
+            </div>
+          </div>
+
+          <div class="reveal-up tilt-card glass-card rounded-3xl p-5 sm:p-7 flex flex-col justify-between" style="transition-delay: 80ms;">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full bg-lavenderAura/35 dark:bg-lavenderAura/20 text-plumInk dark:text-lavenderAura text-[11px] font-mono font-bold mb-3">2026 – Present</span>
+              <h3 class="font-serif text-xl font-bold">Freelance Front-End Developer & UI Designer</h3>
+              <p class="text-sm font-bold text-violetAccent dark:text-lavenderAura mt-1">Self-Employed</p>
+              <p class="text-sm text-plumMuted dark:text-purple-100/80 leading-relaxed mt-3">
+                Built responsive landing pages and custom web interfaces based on client needs using HTML, CSS, JavaScript, Tailwind CSS, and Bootstrap.
+              </p>
+            </div>
+            <div class="mt-5 pt-4 border-t border-plumInk/10 dark:border-duskBorder flex flex-wrap gap-1.5">
+              <span class="px-2.5 py-1 rounded-lg bg-pinkAura/30 dark:bg-pinkAura/15 text-[11px] font-mono font-semibold">Landing Page</span>
+              <span class="px-2.5 py-1 rounded-lg bg-lavenderAura/30 dark:bg-lavenderAura/15 text-[11px] font-mono font-semibold">Responsive UI</span>
+            </div>
+          </div>
+
+          <div class="reveal-up tilt-card glass-card rounded-3xl p-5 sm:p-7 flex flex-col justify-between" style="transition-delay: 160ms;">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full bg-goldenAura/45 dark:bg-goldenAura/20 text-plumInk dark:text-goldenAura text-[11px] font-mono font-bold mb-3">2025 – 2026 (1 Year)</span>
+              <h3 class="font-serif text-xl font-bold">Quran Teacher (Guru Ngaji)</h3>
+              <p class="text-sm font-bold text-amber-700 dark:text-goldenAura mt-1">Cahaya Ilmu Bekasi</p>
+              <p class="text-sm text-plumMuted dark:text-purple-100/80 leading-relaxed mt-3">
+                Taught and mentored students in Quranic recitation and foundational Islamic studies with patience, clear communication, and strong responsibility.
+              </p>
+            </div>
+            <div class="mt-5 pt-4 border-t border-plumInk/10 dark:border-duskBorder flex flex-wrap gap-1.5">
+              <span class="px-2.5 py-1 rounded-lg bg-goldenAura/35 dark:bg-goldenAura/15 text-[11px] font-mono font-semibold">Teaching</span>
+              <span class="px-2.5 py-1 rounded-lg bg-peachAura/30 dark:bg-peachAura/15 text-[11px] font-mono font-semibold">Communication</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 4. ABOUT ME & EDUCATION SECTION ================= -->
+      <section id="about" class="py-8 sm:py-14">
+        <div class="reveal-up mb-7 sm:mb-8">
+          <span class="inline-block px-3 py-1 rounded-full bg-peachAura/45 dark:bg-peachAura/20 text-xs font-mono font-bold text-plumInk dark:text-peachAura mb-2">
+            03 · About & Education
+          </span>
+          <h2 class="font-serif text-[28px] sm:text-4xl font-bold tracking-tight">Get to Know Me</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-6 mb-5 sm:mb-6">
+          <div class="reveal-up md:col-span-7 glass-card rounded-3xl p-5 sm:p-8 space-y-4">
+            <h3 class="font-serif text-2xl font-bold">About Me</h3>
+            <p class="text-sm sm:text-base text-plumMuted dark:text-purple-100/85 leading-relaxed">
+              Hi! I'm Farisha Annafi, a 5th-semester TRPL student who has spent the past year learning full-stack web and mobile app development—while focusing primarily on <strong>Front-End Web Development & UI Design</strong>.
+            </p>
+            <p class="text-sm sm:text-base text-plumMuted dark:text-purple-100/85 leading-relaxed">
+              I work best with clear job descriptions—once I understand my role, I naturally take initiative to get things done neatly. I enjoy learning new things, collaborating in a team, and staying loyal to my responsibilities.
+            </p>
+            <div class="pt-1 flex flex-wrap gap-2">
+              <span class="px-3 py-1 rounded-xl bg-peachAura/30 dark:bg-peachAura/15 text-xs font-semibold">Initiative-Driven</span>
+              <span class="px-3 py-1 rounded-xl bg-pinkAura/30 dark:bg-pinkAura/15 text-xs font-semibold">Structured & Clear</span>
+              <span class="px-3 py-1 rounded-xl bg-lavenderAura/30 dark:bg-lavenderAura/15 text-xs font-semibold">Team Collaboration</span>
+              <span class="px-3 py-1 rounded-xl bg-goldenAura/35 dark:bg-goldenAura/15 text-xs font-semibold">Fast Learner</span>
+              <span class="px-3 py-1 rounded-xl bg-peachAura/30 dark:bg-peachAura/15 text-xs font-semibold">Loyal</span>
+            </div>
+          </div>
+
+          <div class="reveal-up md:col-span-5 glass-card rounded-3xl p-5 sm:p-8 space-y-6" style="transition-delay: 80ms;">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <h4 class="text-xs font-mono font-bold uppercase tracking-wider text-roseAccent dark:text-pinkAura">Front-End · Core</h4>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-pinkAura/25 text-plumInk dark:text-pinkAura">Main Focus</span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                <div class="tool-pill flex items-center gap-2 px-3 py-2.5 rounded-xl bg-white dark:bg-duskBg border border-plumInk/10 dark:border-duskBorder cursor-pointer">
+                  <i class="devicon-html5-plain colored text-lg"></i><span class="text-xs font-mono font-semibold">HTML5</span>
+                </div>
+                <div class="tool-pill flex items-center gap-2 px-3 py-2.5 rounded-xl bg-white dark:bg-duskBg border border-plumInk/10 dark:border-duskBorder cursor-pointer">
+                  <i class="devicon-css3-plain colored text-lg"></i><span class="text-xs font-mono font-semibold">CSS3</span>
+                </div>
+                <div class="tool-pill flex items-center gap-2 px-3 py-2.5 rounded-xl bg-white dark:bg-duskBg border border-plumInk/10 dark:border-duskBorder cursor-pointer">
+                  <i class="devicon-javascript-plain colored text-lg"></i><span class="text-xs font-mono font-semibold">JS</span>
+                </div>
+                <div class="tool-pill flex items-center gap-2 px-3 py-2.5 rounded-xl bg-white dark:bg-duskBg border border-plumInk/10 dark:border-duskBorder cursor-pointer">
+                  <i class="devicon-tailwindcss-original colored text-lg"></i><span class="text-xs font-mono font-semibold">Tailwind</span>
+                </div>
+                <div class="tool-pill flex items-center gap-2 px-3 py-2.5 rounded-xl bg-white dark:bg-duskBg border border-plumInk/10 dark:border-duskBorder cursor-pointer">
+                  <i class="devicon-bootstrap-plain colored text-lg"></i><span class="text-xs font-mono font-semibold">Bootstrap</span>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <h4 class="text-xs font-mono font-bold uppercase tracking-wider text-plumMuted dark:text-purple-200/70">Back-End & Mobile</h4>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-plumInk/10 dark:bg-white/10 text-plumMuted dark:text-purple-200/80">Basic Only</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2.5">
+                <div class="tool-pill flex items-center gap-2 px-3 py-2.5 rounded-xl bg-plumInk/5 dark:bg-white/5 border border-transparent cursor-pointer opacity-85 hover:opacity-100">
+                  <i class="devicon-php-plain colored text-xl"></i><span class="text-xs font-mono font-medium">PHP</span>
+                </div>
+                <div class="tool-pill flex items-center gap-2 px-3 py-2.5 rounded-xl bg-plumInk/5 dark:bg-white/5 border border-transparent cursor-pointer opacity-85 hover:opacity-100">
+                  <i class="devicon-mysql-original colored text-lg"></i><span class="text-xs font-mono font-medium">MySQL</span>
+                </div>
+                <div class="tool-pill flex items-center gap-2 px-3 py-2.5 rounded-xl bg-plumInk/5 dark:bg-white/5 border border-transparent cursor-pointer opacity-85 hover:opacity-100">
+                  <i class="devicon-flutter-plain colored text-lg"></i><span class="text-xs font-mono font-medium">Flutter</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+          <div class="reveal-up glass-card rounded-3xl p-5 sm:p-8 hover:-translate-y-1 transition-all duration-300">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-3 py-1 rounded-full sunset-pill-gradient text-plumInk text-xs font-mono font-bold">Current · Applied Bachelor (D4)</span>
+              <span class="text-xs font-mono text-plumMuted dark:text-purple-200/75">Bogor</span>
+            </div>
+            <h3 class="font-serif text-xl sm:text-2xl font-bold">Politeknik IDN Bogor</h3>
+            <p class="text-sm font-bold text-roseAccent dark:text-pinkAura mt-1">D4 Software Engineering Technology (TRPL) · Expected 2028</p>
+          </div>
+
+          <div class="reveal-up glass-card rounded-3xl p-5 sm:p-8 hover:-translate-y-1 transition-all duration-300" style="transition-delay: 100ms;">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-3 py-1 rounded-full bg-lavenderAura/35 dark:bg-lavenderAura/20 text-plumInk dark:text-lavenderAura text-xs font-mono font-bold">High School Alumnus</span>
+              <span class="text-xs font-mono text-plumMuted dark:text-purple-200/75">Cileungsi</span>
+            </div>
+            <h3 class="font-serif text-xl sm:text-2xl font-bold">SMA Al-Hadiid Cileungsi</h3>
+            <p class="text-sm font-bold text-violetAccent dark:text-lavenderAura mt-1">Language & Culture Major (Bahasa dan Budaya)</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 5. CONTACT & CONNECT SECTION ================= -->
+      <section id="contact" class="pt-8 pb-12 sm:pb-20">
+        <div class="reveal-up glass-card rounded-3xl p-5 sm:p-10 lg:p-12">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-8 items-center">
+            <div class="lg:col-span-5 space-y-3">
+              <span class="inline-block px-3 py-1 rounded-full sunset-pill-gradient text-plumInk text-xs font-mono font-bold">04 · Contact & Connect</span>
+              <h2 class="font-serif text-[28px] sm:text-4xl font-bold tracking-tight">Let’s create something clean & responsive.</h2>
+              <p class="text-sm sm:text-base text-plumMuted dark:text-purple-100/80 leading-relaxed">
+                Tap any card to reach out directly via Email, WhatsApp, LinkedIn, or GitHub.
+              </p>
+            </div>
+
+            <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <a href="mailto:annafifarisha05@gmail.com" class="btn-shimmer p-4 rounded-2xl bg-white/90 dark:bg-duskBg/90 border border-plumInk/10 dark:border-duskBorder hover:border-roseAccent dark:hover:border-pinkAura hover:-translate-y-1 flex items-center justify-between gap-3 transition-all group">
+                <div class="min-w-0 flex items-center gap-3">
+                  <span class="w-10 h-10 rounded-xl bg-roseAccent/10 text-roseAccent flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                  </span>
+                  <div class="min-w-0">
+                    <span class="text-[10px] font-mono uppercase tracking-wider text-plumMuted dark:text-purple-200/70 block">Email</span>
+                    <span class="text-sm font-bold truncate block group-hover:text-roseAccent dark:group-hover:text-pinkAura transition-colors">Farisha Annafi</span>
+                  </div>
+                </div>
+                <span class="shrink-0 px-3 py-1.5 rounded-xl sunset-pill-gradient text-plumInk text-xs font-bold shadow-2xs">Email Me ↗</span>
+              </a>
+
+              <a href="https://wa.me/6282249933565?s=t" target="_blank" rel="noopener noreferrer" class="btn-shimmer p-4 rounded-2xl bg-white/90 dark:bg-duskBg/90 border border-plumInk/10 dark:border-duskBorder hover:border-[#16A34A] hover:-translate-y-1 flex items-center justify-between gap-3 transition-all group">
+                <div class="min-w-0 flex items-center gap-3">
+                  <span class="w-10 h-10 rounded-xl bg-[#16A34A]/10 text-[#16A34A] flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2M12.05 3.67C14.25 3.67 16.31 4.53 17.87 6.09C19.42 7.65 20.28 9.72 20.28 11.92C20.28 16.46 16.58 20.15 12.04 20.15C10.56 20.15 9.11 19.76 7.85 19L7.55 18.83L4.43 19.65L5.26 16.61L5.06 16.29C4.24 15 3.8 13.47 3.8 11.91C3.81 7.37 7.5 3.67 12.05 3.67M8.53 7.33C8.37 7.33 8.1 7.39 7.87 7.64C7.65 7.89 7 8.5 7 9.71C7 10.93 7.89 12.1 8 12.27C8.14 12.44 9.76 14.94 12.25 16C12.84 16.27 13.3 16.42 13.66 16.53C14.25 16.72 14.79 16.69 15.22 16.63C15.7 16.56 16.68 16.03 16.89 15.45C17.1 14.87 17.1 14.38 17.04 14.27C16.97 14.17 16.81 14.11 16.56 14C16.31 13.86 15.09 13.26 14.87 13.18C14.64 13.1 14.5 13.06 14.31 13.3C14.15 13.55 13.67 14.11 13.53 14.27C13.38 14.44 13.24 14.46 13 14.34C12.74 14.21 11.94 13.95 11 13.11C10.26 12.45 9.77 11.64 9.62 11.39C9.5 11.15 9.61 11 9.73 10.89C9.84 10.78 10 10.6 10.1 10.45C10.23 10.31 10.27 10.2 10.35 10.04C10.43 9.87 10.39 9.73 10.33 9.61C10.27 9.5 9.77 8.26 9.56 7.77C9.36 7.29 9.16 7.35 9 7.34C8.86 7.34 8.7 7.33 8.53 7.33Z"/></svg>
+                  </span>
+                  <div class="min-w-0">
+                    <span class="text-[10px] font-mono uppercase tracking-wider text-plumMuted dark:text-purple-200/70 block">WhatsApp</span>
+                    <span class="text-sm font-bold truncate block group-hover:text-[#16A34A] transition-colors">Farisha Annafi</span>
+                  </div>
+                </div>
+                <span class="shrink-0 px-3 py-1.5 rounded-xl bg-[#16A34A] text-white text-xs font-bold">Chat Now ↗</span>
+              </a>
+
+              <a href="https://www.linkedin.com/in/farisha-annafi-52973934a/" target="_blank" rel="noopener noreferrer" class="btn-shimmer p-4 rounded-2xl bg-white/90 dark:bg-duskBg/90 border border-plumInk/10 dark:border-duskBorder hover:border-[#0A66C2] hover:-translate-y-1 flex items-center justify-between gap-3 transition-all group">
+                <div class="min-w-0 flex items-center gap-3">
+                  <span class="w-10 h-10 rounded-xl bg-[#0A66C2]/10 text-[#0A66C2] flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M19 3A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3H19M18.5 18.5V13.2A3.26 3.26 0 0 0 15.24 9.94C14.39 9.94 13.4 10.46 12.92 11.24V10.13H10.13V18.5H12.92V13.57C12.92 12.8 13.54 12.17 14.31 12.17A1.4 1.4 0 0 1 15.71 13.57V18.5H18.5M6.88 8.56A1.68 1.68 0 0 0 8.56 6.88C8.56 5.95 7.81 5.19 6.88 5.19A1.69 1.69 0 0 0 5.19 6.88C5.19 7.81 5.95 8.56 6.88 8.56M8.27 18.5V10.13H5.5V18.5H8.27Z"/></svg>
+                  </span>
+                  <div class="min-w-0">
+                    <span class="text-[10px] font-mono uppercase tracking-wider text-plumMuted dark:text-purple-200/70 block">LinkedIn</span>
+                    <span class="text-sm font-bold truncate block group-hover:text-[#0A66C2] transition-colors">Farisha Annafi</span>
+                  </div>
+                </div>
+                <span class="shrink-0 px-3 py-1.5 rounded-xl bg-[#0A66C2] text-white text-xs font-bold">Connect ↗</span>
+              </a>
+
+              <a href="https://github.com/farisha00" target="_blank" rel="noopener noreferrer" class="btn-shimmer p-4 rounded-2xl bg-white/90 dark:bg-duskBg/90 border border-plumInk/10 dark:border-duskBorder hover:border-plumInk dark:hover:border-lavenderAura hover:-translate-y-1 flex items-center justify-between gap-3 transition-all group">
+                <div class="min-w-0 flex items-center gap-3">
+                  <span class="w-10 h-10 rounded-xl bg-plumInk/10 dark:bg-lavenderAura/15 flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5c.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34c-.46-1.16-1.11-1.47-1.11-1.47c-.91-.62.07-.6.07-.6c1 .07 1.53 1.03 1.53 1.03c.87 1.52 2.34 1.07 2.91.83c.09-.65.35-1.09.63-1.34c-2.22-.25-4.55-1.11-4.55-4.92c0-1.11.38-2 1.03-2.71c-.1-.25-.45-1.29.1-2.64c0 0 .84-.27 2.75 1.02c.79-.22 1.65-.33 2.5-.33c.85 0 1.71.11 2.5.33c1.91-1.29 2.75-1.02 2.75-1.02c.55 1.35.2 2.39.1 2.64c.65.71 1.03 1.6 1.03 2.71c0 3.82-2.34 4.66-4.57 4.91c.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2Z"/></svg>
+                  </span>
+                  <div class="min-w-0">
+                    <span class="text-[10px] font-mono uppercase tracking-wider text-plumMuted dark:text-purple-200/70 block">GitHub</span>
+                    <span class="text-sm font-bold truncate block group-hover:text-violetAccent dark:group-hover:text-lavenderAura transition-colors">Farisha Annafi</span>
+                  </div>
+                </div>
+                <span class="shrink-0 px-3 py-1.5 rounded-xl bg-plumInk dark:bg-lavenderAura text-white dark:text-plumInk text-xs font-bold">View Profile ↗</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <footer class="mt-10 pt-6 border-t border-plumInk/10 dark:border-duskBorder text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-plumMuted dark:text-purple-200/75">
+          <p class="font-semibold">Farisha Annafi · Politeknik IDN Bogor (TRPL) · SMA Al-Hadiid Cileungsi</p>
+          <p class="font-mono">© 2026 · Built with HTML5, CSS3 & JavaScript</p>
+        </footer>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ================= CV PREVIEW MODAL ================= -->
+  <div id="cvModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-plumInk/65 backdrop-blur-sm">
+    <div id="cvDialog" class="bg-pearl dark:bg-duskCard w-full max-w-3xl rounded-3xl border border-white/80 dark:border-duskBorder shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-6 py-4 sunset-pill-gradient text-plumInk flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="text-[10px] font-mono uppercase tracking-wider font-bold">Curriculum Vitae</span>
+          <h3 class="font-serif text-xl font-bold">Farisha Annafi</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <a href="CV Farisha Annafi (1).pdf" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-white/90 text-plumInk text-xs font-bold hover:bg-white transition-colors">Open in Tab ↗</a>
+          <a href="CV Farisha Annafi (1).pdf" download class="px-3 py-1.5 rounded-xl bg-plumInk text-white text-xs font-bold hover:opacity-90 transition-opacity">Download PDF</a>
+          <button onclick="closeCvModal()" aria-label="Close CV modal" class="w-8 h-8 rounded-xl bg-white/85 text-plumInk font-bold text-sm flex items-center justify-center hover:bg-white">✕</button>
+        </div>
+      </div>
+      <div class="p-4 sm:p-6 overflow-y-auto flex-1 bg-white/60 dark:bg-duskBg/60">
+        <!-- Modal CV: ganti iframe di dalam #cvModal -->
+<iframe
+  src="CV Farisha Annafi (1).pdf#toolbar=0&navpanes=0&view=FitH"
+  class="w-full h-[72vh] rounded-2xl border border-plumInk/10 dark:border-duskBorder bg-white"
+  title="CV Farisha Annafi"
+></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= CASE STUDY & RESPONSIVE BREAKDOWN MODAL ================= -->
+  <div id="projectModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-plumInk/60 backdrop-blur-sm">
+    <div id="modalDialog" class="bg-pearl dark:bg-duskCard w-full max-w-xl rounded-3xl border border-white/80 dark:border-duskBorder shadow-2xl overflow-hidden">
+      <div class="px-6 py-5 sunset-pill-gradient text-plumInk flex items-start justify-between gap-4">
+        <div>
+          <span id="modalCategory" class="text-[11px] font-mono uppercase tracking-wider font-bold opacity-85">Project</span>
+          <h3 id="modalTitle" class="font-serif text-2xl font-bold mt-0.5">Title</h3>
+        </div>
+        <button id="closeModalTop" aria-label="Close case study modal" class="w-8 h-8 rounded-xl bg-white/85 text-plumInk font-bold text-sm flex items-center justify-center hover:bg-white transition-colors">✕</button>
+      </div>
+      <div class="p-6 space-y-5 max-h-[75vh] overflow-y-auto">
+        <p id="modalDesc" class="text-sm text-plumMuted dark:text-purple-100/85 leading-relaxed"></p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="p-4 rounded-2xl bg-peachAura/20 dark:bg-peachAura/10 border border-peachAura/40">
+            <span class="text-xs font-mono font-bold block mb-1">📱 Mobile Responsive Breakdown</span>
+            <p id="modalMobileNote" class="text-xs text-plumMuted dark:text-purple-100/80 leading-relaxed"></p>
+          </div>
+          <div class="p-4 rounded-2xl bg-lavenderAura/20 dark:bg-lavenderAura/10 border border-lavenderAura/40">
+            <span class="text-xs font-mono font-bold block mb-1">💻 Desktop Responsive Breakdown</span>
+            <p id="modalDesktopNote" class="text-xs text-plumMuted dark:text-purple-100/80 leading-relaxed"></p>
+          </div>
+        </div>
+        <div>
+          <span class="text-[11px] font-mono uppercase tracking-wider text-plumMuted dark:text-purple-200/70 block mb-2">Stack & Highlights</span>
+          <div id="modalTags" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+      <div class="px-6 py-4 bg-white/75 dark:bg-duskBg/80 border-t border-plumInk/10 dark:border-duskBorder flex items-center justify-between gap-3">
+        <button id="closeModalBottom" class="px-4 py-2 rounded-xl border border-plumInk/15 dark:border-duskBorder text-xs font-bold hover:bg-plumInk/5 transition-colors">Close</button>
+        <a id="modalLiveLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-shimmer hidden px-5 py-2.5 rounded-xl sunset-pill-gradient text-plumInk text-xs font-bold shadow-xs">Visit Live Site ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= INTERACTIVE SCRIPTS ================= -->
+  <script>
+    // 1. Scroll Progress Bar
+    window.addEventListener('scroll', () => {
+      const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+      const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      document.getElementById('scrollProgress').style.width = ((winScroll / height) * 100) + '%';
+    });
+
+    // 2. Pastel Daylight / Evening Dusk Theme Toggle
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const iconSun = document.getElementById('iconSun');
+    const iconMoon = document.getElementById('iconMoon');
+
+    themeToggleBtn.addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      const isDark = document.documentElement.classList.contains('dark');
+      iconSun.classList.toggle('hidden', !isDark);
+      iconMoon.classList.toggle('hidden', isDark);
+    });
+
+    // 3. Mobile Navigation Drawer
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileDrawer = document.getElementById('mobileDrawer');
+
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileDrawer.classList.toggle('hidden');
+    });
+
+    document.querySelectorAll('.mobile-link').forEach(link => {
+      link.addEventListener('click', () => mobileDrawer.classList.add('hidden'));
+    });
+
+    // 4. Category Filter Tabs
+    const filterButtons = document.querySelectorAll('.project-filter');
+    const projectCards = document.querySelectorAll('.project-card');
+
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const selected = btn.getAttribute('data-filter');
+
+        filterButtons.forEach(b => {
+          b.classList.remove('active', 'sunset-pill-gradient', 'text-plumInk', 'font-bold', 'shadow-2xs');
+          b.classList.add('text-plumMuted', 'dark:text-purple-200/80', 'font-semibold');
+        });
+        btn.classList.add('active', 'sunset-pill-gradient', 'text-plumInk', 'font-bold', 'shadow-2xs');
+        btn.classList.remove('text-plumMuted', 'dark:text-purple-200/80', 'font-semibold');
+
+        projectCards.forEach(card => {
+          const cat = card.getAttribute('data-category');
+          if (selected === 'all' || cat === selected) {
+            card.classList.remove('hidden');
+          } else {
+            card.classList.add('hidden');
+          }
+        });
+      });
+    });
+
+    // 5. Springy 3D Cursor-Reactive Tilt & Radial Pastel Glow
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!prefersReducedMotion && window.matchMedia('(pointer: fine)').matches) {
+      document.querySelectorAll('.tilt-card').forEach(card => {
+        card.addEventListener('mousemove', (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+
+          card.style.setProperty('--mouse-x', `${x}px`);
+          card.style.setProperty('--mouse-y', `${y}px`);
+
+          const rotateY = ((x / rect.width) - 0.5) * 6;
+          const rotateX = ((y / rect.height) - 0.5) * -6;
+          card.style.transform = `perspective(900px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-5px)`;
+        });
+
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+        });
+      });
+    }
+
+    // 6. IntersectionObserver Staggered Scroll-Reveal Animations
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.reveal-up').forEach(el => revealObserver.observe(el));
+
+    // 7. CV Modal
+    const cvModal = document.getElementById('cvModal');
+    const cvDialog = document.getElementById('cvDialog');
+
+    function openCvModal() {
+      cvDialog.classList.remove('modal-animate');
+      void cvDialog.offsetWidth;
+      cvDialog.classList.add('modal-animate');
+      cvModal.classList.remove('hidden');
+      cvModal.classList.add('flex');
+    }
+
+    function closeCvModal() {
+      cvModal.classList.add('hidden');
+      cvModal.classList.remove('flex');
+    }
+
+    cvModal.addEventListener('click', (e) => {
+      if (e.target === cvModal) closeCvModal();
+    });
+
+    // 8. Interactive Case Study & Responsive Breakdown Modal
+    const caseStudies = [
+      {
+        category: 'Web Front-End · Live Storefront',
+        title: 'PIWW CROCHET',
+        desc: 'A warm, handcrafted crochet showcase and catalog storefront based in Setu, Bekasi. Designed with cream & blush tones, yarn ball badge, "Little stitches, lots of love ♡", Sofia mascot artwork, and a tactile "OPEN ♡" entry experience.',
+        mobileNote: 'Single-column stacked product cards with thumb-friendly navigation and quick custom order buttons.',
+        desktopNote: 'Balanced multi-column storefront showcase highlighting handmade dolls, bags, charms, and bouquets.',
+        tags: ['HTML5', 'CSS3', 'JavaScript', 'Responsive UI', 'piwwwcrochet.my.id'],
+        url: 'https://www.piwwwcrochet.my.id/'
+      },
+      {
+        category: 'Web Front-End · Educational Platform',
+        title: 'BIMBEL RUMI',
+        desc: 'Responsive tutoring website for Bimbel RUMI (Rumah Ilmu Iman Taqwa), presenting Calistung, Belajar Al-Qur\'an, and Les Mapel SD programs with a streamlined WhatsApp enrollment flow.',
+        mobileNote: 'Stacks program cards vertically with direct tap-to-WhatsApp registration actions for parents on mobile.',
+        desktopNote: 'Displays the emerald green header, warm yellow hero banner, and 3-column class overview side by side.',
+        tags: ['HTML5', 'CSS3', 'JavaScript', 'Vercel', 'Digital Marketing'],
+        url: 'https://bimbel-rumi-w97e.vercel.app/'
+      },
+      {
+        category: 'Web Front-End · Eco-Recycling Landing Page',
+        title: 'GREENOVATE (Web Landing Page)',
+        desc: 'Responsive eco-recycling web landing page pairing top navigation (Beranda, Cara Kerja, Fitur, FAQ, Download Sekarang) with an interactive Education/Idea craft preview and the hero callout "Solusi Daur Ulang Cerdas untuk Masa Depan".',
+        mobileNote: 'Reorders the headline, "Mulai daur ulang" CTA, and mobile preview into a clean vertical reading flow.',
+        desktopNote: 'Pairs the illustrated Education/Idea craft mockup on the left with bold hero typography on the right.',
+        tags: ['HTML5', 'CSS3', 'JavaScript', 'Responsive Layout'],
+        url: ''
+      },
+      {
+        category: 'UI/UX Design · Mobile Marketplace App',
+        title: 'GREENOVATE (Mobile App UI/UX)',
+        desc: 'End-to-end mobile app UI/UX screens featuring personalized user greeting ("Selamat datang Harman William"), eco-product search, upcycled coffee-sachet bag banner, "Produk Terpopuler" 2x2 grid, and a 5-tab green bottom navigation bar.',
+        mobileNote: 'Built specifically for mobile ergonomics with clear 2x2 product pricing cards and thumb-zone tab navigation.',
+        desktopNote: 'Structured as a high-clarity UI/UX showcase demonstrating visual hierarchy and eco-commerce flows.',
+        tags: ['Figma', 'Mobile UI/UX', 'Eco Marketplace', 'Design System'],
+        url: ''
+      }
+    ];
+
+    const projectModal = document.getElementById('projectModal');
+    const modalDialog = document.getElementById('modalDialog');
+    const modalLiveLink = document.getElementById('modalLiveLink');
+
+    function openProjectModal(idx) {
+      const item = caseStudies[idx];
+      document.getElementById('modalCategory').textContent = item.category;
+      document.getElementById('modalTitle').textContent = item.title;
+      document.getElementById('modalDesc').textContent = item.desc;
+      document.getElementById('modalMobileNote').textContent = item.mobileNote;
+      document.getElementById('modalDesktopNote').textContent = item.desktopNote;
+      document.getElementById('modalTags').innerHTML = item.tags
+        .map(t => `<span class="px-2.5 py-1 rounded-lg text-xs font-mono bg-lavenderAura/25 dark:bg-lavenderAura/15 font-medium">${t}</span>`)
+        .join('');
+
+      if (item.url) {
+        modalLiveLink.href = item.url;
+        modalLiveLink.classList.remove('hidden');
+        modalLiveLink.classList.add('inline-flex');
+      } else {
+        modalLiveLink.classList.add('hidden');
+        modalLiveLink.classList.remove('inline-flex');
+      }
+
+      modalDialog.classList.remove('modal-animate');
+      void modalDialog.offsetWidth;
+      modalDialog.classList.add('modal-animate');
+
+      projectModal.classList.remove('hidden');
+      projectModal.classList.add('flex');
+    }
+
+    function closeProjectModal() {
+      projectModal.classList.add('hidden');
+      projectModal.classList.remove('flex');
+    }
+
+    document.getElementById('closeModalTop').addEventListener('click', closeProjectModal);
+    document.getElementById('closeModalBottom').addEventListener('click', closeProjectModal);
+    projectModal.addEventListener('click', (e) => {
+      if (e.target === projectModal) closeProjectModal();
+    });
+
+    // 9. Animasi khusus HP: Highlight kartu saat di tengah layar
+    if (window.matchMedia('(max-width: 768px)').matches) {
+      const mobileFocusObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('mobile-active-card');
+          } else {
+            entry.target.classList.remove('mobile-active-card');
+          }
+        });
+      }, { rootMargin: '-35% 0px -35% 0px', threshold: 0.1 });
+
+      document.querySelectorAll('.project-card, .tilt-card').forEach(card => {
+        mobileFocusObserver.observe(card);
+      });
+    }
+
+    // 10. Auto-highlight menu navigasi sesuai section yang sedang dibaca
+    (function () {
+      const navLinks = document.querySelectorAll('header nav a[href^="#"]');
+      const sections = Array.from(navLinks)
+        .map(a => document.querySelector(a.getAttribute('href')))
+        .filter(Boolean);
+
+      if (!sections.length) return;
+
+      const navObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const id = '#' + entry.target.id;
+            navLinks.forEach(a => {
+              a.classList.toggle('nav-link-active', a.getAttribute('href') === id);
+            });
+          }
+        });
+      }, { rootMargin: '-30% 0px -55% 0px', threshold: 0.05 });
+
+      sections.forEach(sec => navObserver.observe(sec));
+    })();
+
+    // 11. Custom Cursor + Label (Desktop) + Sparkle Burst, Touch Trail, Sheen, Section Dock & Parallax (HP/Touch)
+    (function () {
+      const isFinePointer = window.matchMedia('(pointer: fine)').matches;
+      const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches;
+      const dot = document.getElementById('cursorDot');
+      const ring = document.getElementById('cursorRing');
+      const cursorLabel = document.getElementById('cursorLabel');
+      const dock = document.getElementById('mobileSectionDock');
+      const pillText = document.getElementById('mobileSectionText');
+      const topBtn = document.getElementById('mobileTopBtn');
+
+      if (topBtn) {
+        topBtn.addEventListener('click', () => {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+
+      if (!prefersReducedMotion && isFinePointer && dot && ring) {
+        let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+        document.body.classList.add('custom-cursor-active');
+
+        document.addEventListener('mousemove', (e) => {
+          mouseX = e.clientX;
+          mouseY = e.clientY;
+          dot.style.left = mouseX + 'px';
+          dot.style.top = mouseY + 'px';
+          dot.style.opacity = '1';
+          ring.style.opacity = '1';
+
+          if (cursorLabel) {
+            const targetCard = e.target.closest('.project-card');
+            if (targetCard) {
+              cursorLabel.style.left = e.clientX + 'px';
+              cursorLabel.style.top = e.clientY + 'px';
+              cursorLabel.style.opacity = '1';
+            } else {
+              cursorLabel.style.opacity = '0';
+            }
+          }
+        });
+
+        document.addEventListener('mouseleave', () => {
+          dot.style.opacity = '0';
+          ring.style.opacity = '0';
+          if (cursorLabel) cursorLabel.style.opacity = '0';
+        });
+
+        document.addEventListener('mouseover', (e) => {
+          if (e.target.closest('a, button, .project-card, .tilt-card, .tool-pill')) {
+            ring.classList.add('is-hovering');
+          }
+        });
+
+        document.addEventListener('mouseout', (e) => {
+          if (e.target.closest('a, button, .project-card, .tilt-card, .tool-pill')) {
+            ring.classList.remove('is-hovering');
+          }
+        });
+
+        function animateRing() {
+          ringX += (mouseX - ringX) * 0.16;
+          ringY += (mouseY - ringY) * 0.16;
+          ring.style.left = ringX + 'px';
+          ring.style.top = ringY + 'px';
+          requestAnimationFrame(animateRing);
+        }
+        animateRing();
+      }
+
+      if (!prefersReducedMotion) {
+        document.addEventListener('touchstart', (e) => {
+          const touch = e.touches[0];
+          if (!touch) return;
+          const burst = document.createElement('div');
+          burst.className = 'tap-burst';
+          burst.style.left = touch.clientX + 'px';
+          burst.style.top = touch.clientY + 'px';
+          burst.innerHTML = `
+            <div class="tap-ring"></div>
+            <span class="tap-spark"></span>
+            <span class="tap-spark"></span>
+            <span class="tap-spark"></span>
+            <span class="tap-spark"></span>
+          `;
+          document.body.appendChild(burst);
+          setTimeout(() => burst.remove(), 680);
+        }, { passive: true });
+
+        if (isCoarsePointer) {
+          let lastTrailTime = 0;
+          document.addEventListener('touchmove', (e) => {
+            const now = performance.now();
+            if (now - lastTrailTime < 45) return;
+            lastTrailTime = now;
+
+            const touch = e.touches[0];
+            if (!touch) return;
+
+            const trailDot = document.createElement('span');
+            trailDot.className = 'touch-trail-dot';
+            trailDot.style.left = touch.clientX + 'px';
+            trailDot.style.top = touch.clientY + 'px';
+            document.body.appendChild(trailDot);
+            setTimeout(() => trailDot.remove(), 560);
+          }, { passive: true });
+
+          document.querySelectorAll('.project-card, .tilt-card').forEach(card => {
+            card.addEventListener('touchstart', (e) => {
+              const t = e.touches[0];
+              if (!t) return;
+              const r = card.getBoundingClientRect();
+              card.style.setProperty('--touch-x', `${t.clientX - r.left}px`);
+              card.style.setProperty('--touch-y', `${t.clientY - r.top}px`);
+              card.classList.add('is-touching');
+            }, { passive: true });
+
+            const clearTouch = () => card.classList.remove('is-touching');
+            card.addEventListener('touchend', clearTouch, { passive: true });
+            card.addEventListener('touchcancel', clearTouch, { passive: true });
+          });
+        }
+
+        const parallaxOrbs = document.querySelectorAll('.parallax-orb');
+        let ticking = false;
+        window.addEventListener('scroll', () => {
+          if (ticking) return;
+          ticking = true;
+          requestAnimationFrame(() => {
+            const y = window.scrollY;
+            parallaxOrbs.forEach((orb) => {
+              const speed = parseFloat(orb.getAttribute('data-speed') || '0.05');
+              orb.style.transform = `translate3d(0, ${-(y * speed).toFixed(1)}px, 0)`;
+            });
+            ticking = false;
+          });
+        }, { passive: true });
+      }
+
+      const mapSections = [
+        { el: document.getElementById('works'), label: '01 · Works' },
+        { el: document.getElementById('experience'), label: '02 · Experience' },
+        { el: document.getElementById('about'), label: '03 · About' },
+        { el: document.getElementById('contact'), label: '04 · Contact' },
+      ].filter(item => item.el);
+
+      if (dock && pillText && mapSections.length) {
+        const obs = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              const found = mapSections.find(s => s.el === entry.target);
+              if (found) {
+                pillText.textContent = found.label;
+                dock.classList.remove('opacity-0', 'translate-y-3', 'pointer-events-none');
+              }
+            }
+          });
+        }, { rootMargin: '-25% 0px -55% 0px', threshold: 0.05 });
+
+        mapSections.forEach(s => obs.observe(s.el));
+
+        window.addEventListener('scroll', () => {
+          if (window.scrollY < 180) {
+            dock.classList.add('opacity-0', 'translate-y-3', 'pointer-events-none');
+          }
+        }, { passive: true });
+      }
+    })();
+  </script>
+</body>
+</html>
